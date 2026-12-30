@@ -15,11 +15,11 @@ function getTargetDate(generateForTomorrow: boolean) {
 }
 
 const QUESTION_SPECS = [
-  { id: 1, level: 'GCSE Grade 7–8', domain: 'Charles Dickens’ A Christmas Carol — key characters (Scrooge, Cratchit, Fred, Marley, the Ghosts) or GCSE core themes (greed, redemption, poverty, social responsibility)' },
-  { id: 2, level: 'GCSE Grade 8', domain: 'William Shakespeare’s Romeo and Juliet — key characters (Romeo, Juliet, Tybalt, Capulet, Friar Laurence) or GCSE core themes (fate, patriarchal authority, conflict, love)' },
-  { id: 3, level: 'GCSE Grade 8–9', domain: 'Willy Russell’s Blood Brothers — key characters (Mrs Johnstone, Mrs Lyons, Mickey, Edward, Narrator) or GCSE core themes (social class, superstition, nature vs nurture, Thatcher-era inequality)' },
-  { id: 4, level: 'GCSE Grade 8–9 (Lang Paper 1 Style)', domain: 'An unseen 20th- or 21st-century literary fiction excerpt depicting tension, isolation, power dynamics, or human vulnerability' },
-  { id: 5, level: 'GCSE Grade 9 (Lang Paper 2 Style)', domain: 'An unseen 19th-century non-fiction newspaper article, letter, or speech arguing a strong social, moral, or scientific viewpoint' },
+  { id: 1, level: 'GCSE Grade 7–8', domain: 'Charles Dickens’ A Christmas Carol — key characters (Scrooge, Cratchit, Fred, Marley, Ghosts) or core themes (greed, redemption, poverty, social responsibility)' },
+  { id: 2, level: 'GCSE Grade 8', domain: 'William Shakespeare’s Romeo and Juliet — key characters (Romeo, Juliet, Tybalt, Capulet, Friar Laurence) or core themes (fate, patriarchal authority, conflict, love)' },
+  { id: 3, level: 'GCSE Grade 8–9', domain: 'Willy Russell’s Blood Brothers — key characters (Mrs Johnstone, Mrs Lyons, Mickey, Edward, Narrator) or core themes (social class, superstition, nature vs nurture, Thatcher-era inequality)' },
+  { id: 4, level: 'GCSE Grade 8–9 (Lang Paper 1 Style)', domain: 'An unseen 20th- or 21st-century literary fiction scene depicting tension, isolation, power dynamics, or human vulnerability' },
+  { id: 5, level: 'GCSE Grade 9 (Lang Paper 2 Style)', domain: 'An unseen 19th-century non-fiction article, letter, or speech arguing a strong social, moral, or scientific viewpoint' },
   { id: 6, level: 'A-Level Crossover (Lang Paper 2 Style)', domain: 'An unseen 21st-century opinion column or essay critiquing modern society, technology, education, or human behavior' },
   { id: 7, level: 'Grade 9+ / A* Boss', domain: 'An unseen philosophical or political essay extract contrasting individual freedom, collective duty, or institutional power' },
 ];
@@ -37,7 +37,7 @@ export async function GET(req: Request) {
     const isManualToday = url.searchParams.get('today') === 'true';
     const targetDate = getTargetDate(!isManualToday);
 
-    // Generate all 7 questions IN PARALLEL (~3-4 seconds total!)
+    // Generate all 7 questions in parallel (350 ranked answers per question = 2,450 total)
     const questions = await Promise.all(
       QUESTION_SPECS.map(async (spec) => {
         const res = await openai.chat.completions.create({
@@ -55,7 +55,7 @@ Return strictly valid JSON:
 {
   "id": ${spec.id},
   "category": "short label e.g. Literature · Dickens",
-  "prompt": "1-2 sentence concrete plot point, historical event, or persuasive argument",
+  "prompt": "1-2 sentence concrete plot moment, historical event, or persuasive claim",
   "topAnswer": "The single sharpest 2-4 word Mythic nominalized phrase",
   "keywords": [
     { "word": "exact analytical word from topAnswer", "definition": "Crisp 1-sentence definition in context" }
@@ -64,7 +64,14 @@ Return strictly valid JSON:
     { "phrase": "2-4 word phrase", "tier": "common", "points": 15 }
   ]
 }
-Include 55 distinct 2-4 word nominalizations in "answers": 13 "common" (15), 13 "uncommon" (30), 12 "rare" (55), 10 "epic" (80), 7 "mythic" (100, including topAnswer).`,
+CRITICAL RULES:
+- NEVER include the abstract theme or nominalization inside "prompt"; describe only the concrete action, quote, or viewpoint so the player must deduce the concept.
+- "answers" MUST contain 350 distinct, realistic 2-4 word nominalizations that a player might type:
+  * 80 "common" (15) — simple/everyday phrasing
+  * 80 "uncommon" (30) — solid basic abstract phrases
+  * 80 "rare" (55) — sharp thematic concepts
+  * 65 "epic" (80) — nuanced conceptual/structural framing
+  * 45 "mythic" (100) — including topAnswer and 44 surgical authorial synonyms`,
             },
           ],
         });
@@ -74,41 +81,46 @@ Include 55 distinct 2-4 word nominalizations in "answers": 13 "common" (15), 13 
 
     questions.sort((a, b) => a.id - b.id);
 
-    // Embed all ~385 answers in one fast batch call (~0.5 seconds)
-    const allTexts: string[] = [];
+    // Embed each question's 350 answers at 512 dimensions & store in separate Redis keys (stays <1MB per key!)
+    let totalAnswers = 0;
     for (const q of questions) {
-      for (const a of q.answers) {
-        allTexts.push(a.phrase);
-      }
+      const texts = q.answers.map((a: any) => a.phrase.toLowerCase());
+      totalAnswers += texts.length;
+
+      const embRes = await openai.embeddings.create({
+        model: 'text-embedding-3-small',
+        dimensions: 512,
+        input: texts,
+      });
+
+      q.answers.forEach((a: any, idx: number) => {
+        a.embedding = embRes.data[idx].embedding;
+      });
+
+      // Store per-question with 14-day auto-expiry so Upstash stays clean
+      await redis.set(`daily:${targetDate}:q${q.id}`, q, { ex: 1209600 });
     }
 
-    const embRes = await openai.embeddings.create({
-      model: 'text-embedding-3-small',
-      input: allTexts,
-    });
-
-    let cursor = 0;
-    for (const q of questions) {
-      for (const a of q.answers) {
-        a.embedding = embRes.data[cursor++].embedding;
-      }
-    }
-
-    const dailyData = {
+    // Store lightweight metadata (no embeddings) for fast /api/daily loads
+    const meta = {
       date: targetDate,
       gradeScale: [
-        { min: 620, max: 700, level: 'First-Class Honours / Oxbridge Fellow', summary: 'Masterful conceptual compression and razor-sharp academic precision.' },
-        { min: 520, max: 619, level: 'A-Level Grade A* / Upper Second (2:1)', summary: 'Commanding analytical vocabulary with consistent abstract synthesis.' },
-        { min: 420, max: 519, level: 'GCSE Grade 9 / A-Level Grade A', summary: 'Conceptualized, high-level framing well beyond surface plot summary.' },
-        { min: 320, max: 419, level: 'GCSE Grade 7–8', summary: 'Strong thematic awareness with growing nominalization fluency.' },
-        { min: 210, max: 319, level: 'GCSE Grade 5–6', summary: 'Solid comprehension, though often relying on descriptive phrasing.' },
-        { min: 0, max: 209, level: 'GCSE Foundation / Novice', summary: 'Focus on distilling concrete facts into abstract nouns rather than retelling.' },
+        { min: 650, max: 700, level: 'First-Class Honours / Oxbridge Fellow', summary: 'Near-flawless authorial synthesis and surgical nominalization across every text.' },
+        { min: 595, max: 649, level: 'A-Level Grade A* / Upper Second (2:1)', summary: 'Commanding conceptual precision with consistent Epic and Mythic hits.' },
+        { min: 540, max: 594, level: 'GCSE Grade 9 / A-Level Grade A', summary: 'Top-band conceptualized thinking well beyond surface plot or feature-spotting.' },
+        { min: 450, max: 539, level: 'GCSE Grade 7–8', summary: 'Strong thematic awareness; sharpen your precision to turn Rare hits into Mythics.' },
+        { min: 320, max: 449, level: 'GCSE Grade 5–6', summary: 'Solid comprehension, though relying too often on broad descriptive labels.' },
+        { min: 0, max: 319, level: 'GCSE Foundation / Novice', summary: 'Focus on distilling concrete actions into abstract nouns rather than retelling.' },
       ],
-      questions,
+      questions: questions.map((q: any) => ({
+        id: q.id,
+        category: q.category,
+        prompt: q.prompt,
+      })),
     };
 
-    await redis.set(`daily:${targetDate}`, dailyData);
-    return NextResponse.json({ success: true, date: targetDate, questionCount: questions.length, totalAnswers: allTexts.length });
+    await redis.set(`daily:${targetDate}:meta`, meta, { ex: 1209600 });
+    return NextResponse.json({ success: true, date: targetDate, questionCount: questions.length, totalAnswers });
   } catch (err: any) {
     return NextResponse.json({ error: err?.message || 'Unknown server error' }, { status: 500 });
   }
