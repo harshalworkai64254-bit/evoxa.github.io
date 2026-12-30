@@ -70,7 +70,7 @@ export async function POST(req: Request) {
       }
     }
 
-    if (highestSim >= 0.88 && bestMatch) {
+    if (highestSim >= 0.83 && bestMatch) {
       return NextResponse.json({
         tier: bestMatch.tier,
         points: bestMatch.points,
