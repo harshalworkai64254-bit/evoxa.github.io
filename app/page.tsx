@@ -509,6 +509,13 @@ export default function Home() {
                       : 'border-slate-700 focus:border-cyan-400'
                   }`}
                 />
+                <button
+                  type="button"
+                  onClick={() => submitGuess('', true)}
+                  className="block mx-auto mt-3 text-xs text-slate-500 hover:text-slate-300 underline cursor-pointer">
+                      Skip & Reveal Bullseye (0 pts)
+                </button>
+
 
 
                 <button
