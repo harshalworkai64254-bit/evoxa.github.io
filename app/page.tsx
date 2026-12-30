@@ -525,6 +525,12 @@ export default function Home() {
                 className="relative"
               >
                 <input
+                  className={`w-full px-5 py-4 rounded-2xl bg-slate-950/90 border text-lg text-white placeholder-slate-500 focus:outline-none transition-all ${
+                  shakeError
+                      ? 'border-rose-500 bg-rose-950/30 animate-shake'
+                      : 'border-slate-700 focus:border-cyan-400'
+                  }`}
+
                   type="text"
                   value={guess}
                   onChange={(e) => setGuess(e.target.value)}
