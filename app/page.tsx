@@ -491,7 +491,7 @@ export default function Home() {
               </h2>
             </div>
 
-                        {!currentResult ? (
+            {!currentResult ? (
               <form onSubmit={handleFormSubmit} className="space-y-3">
                 <div className="relative">
                   <input
