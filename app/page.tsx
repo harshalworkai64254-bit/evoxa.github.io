@@ -171,7 +171,7 @@ export default function Home() {
 
         if (prev <= 0.1) {
           clearInterval(interval);
-          submitGuess(guessRef.current || '(Time Expired)');
+          submitGuess(guessRef.current, true);
           return 0;
         }
 
@@ -213,10 +213,11 @@ export default function Home() {
     setCurrentResult(data);
     setHistory((prev) => [...prev, { ...data, userGuess: submittedText }]);
   }
-
-  function handleNext() {
-
-
+  function handleFormSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!guess.trim() || submitting || currentResult) return;
+    submitGuess(guess);
+  }
   function handleNext() {
     if (currentIndex + 1 < questions.length) {
       setCurrentIndex((i) => i + 1);
@@ -495,21 +496,20 @@ export default function Home() {
                 onSubmit={handleFormSubmit}
                 className="relative"
               >
-                <input
-                  className={`w-full px-5 py-4 rounded-2xl bg-slate-950/90 border text-lg text-white placeholder-slate-500 focus:outline-none transition-all ${
-                  shakeError
-                      ? 'border-rose-500 bg-rose-950/30 animate-shake'
-                      : 'border-slate-700 focus:border-cyan-400'
-                  }`}
-
+              <input
                   type="text"
                   value={guess}
                   onChange={(e) => setGuess(e.target.value)}
                   placeholder="Distill the core concept in 2–4 words..."
                   autoFocus
                   disabled={submitting}
-                  className="w-full px-5 py-4 sm:pr-36 rounded-2xl bg-slate-950/90 border border-slate-700 focus:border-cyan-400 focus:outline-none text-lg text-white placeholder-slate-500"
+                  className={`w-full px-5 py-4 sm:pr-36 rounded-2xl bg-slate-950/90 border text-lg text-white placeholder-slate-500 focus:outline-none transition-all ${
+                    shakeError
+                      ? 'border-rose-500 bg-rose-950/30 animate-shake'
+                      : 'border-slate-700 focus:border-cyan-400'
+                  }`}
                 />
+
 
                 <button
                   type="submit"
@@ -661,4 +661,4 @@ export default function Home() {
       </footer>
     </main>
   );
-}}
+}
