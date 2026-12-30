@@ -1,5 +1,3 @@
 User-agent: *
 Allow: /
-
-# Primary sitemap for search engines and AI crawlers
-Sitemap: https://evoxa.co.uk/sitemap.xml
+This web app is a game where the player reads a small analytical point, then attempts to nominalize what the argument captures. This can develop their argumentative skills, while improving their academic writing. It is a fun, point-based game, where 7 questions which cover areas specific to GCSE English are made daily.
