@@ -85,11 +85,11 @@ export async function POST(req: Request) {
       rejected: true,
       tier: 'common',
       points: 0,
-      matchedPhrase: cleanGuess,
+      matchedPhrase: 'Not on the board',
       topAnswer: question.topAnswer,
       keywords: question.keywords,
     });
-   }
+
 
   } catch (err: any) {
     return NextResponse.json({ error: err?.message || 'Scoring error' }, { status: 500 });
