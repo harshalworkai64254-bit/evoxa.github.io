@@ -491,42 +491,41 @@ export default function Home() {
               </h2>
             </div>
 
-            {!currentResult ? (
-              <form
-                onSubmit={handleFormSubmit}
-                className="relative"
-              >
-              <input
-                  type="text"
-                  value={guess}
-                  onChange={(e) => setGuess(e.target.value)}
-                  placeholder="Distill the core concept in 2–4 words..."
-                  autoFocus
-                  disabled={submitting}
-                  className={`w-full px-5 py-4 sm:pr-36 rounded-2xl bg-slate-950/90 border text-lg text-white placeholder-slate-500 focus:outline-none transition-all ${
-                    shakeError
-                      ? 'border-rose-500 bg-rose-950/30 animate-shake'
-                      : 'border-slate-700 focus:border-cyan-400'
-                  }`}
-                />
+                        {!currentResult ? (
+              <form onSubmit={handleFormSubmit} className="space-y-3">
+                <div className="relative">
+                  <input
+                    type="text"
+                    value={guess}
+                    onChange={(e) => setGuess(e.target.value)}
+                    placeholder="Distill the core concept in 2–4 words..."
+                    autoFocus
+                    disabled={submitting}
+                    className={`w-full px-5 py-4 sm:pr-32 rounded-2xl bg-slate-950/90 border text-lg text-white placeholder-slate-500 focus:outline-none transition-all ${
+                      shakeError
+                        ? 'border-rose-500 bg-rose-950/30 animate-shake'
+                        : 'border-slate-700 focus:border-cyan-400'
+                    }`}
+                  />
+                  <button
+                    type="submit"
+                    disabled={submitting || !guess.trim()}
+                    className="mt-3 sm:mt-0 sm:absolute sm:right-2 sm:top-2 sm:bottom-2 w-full sm:w-auto px-6 rounded-xl bg-cyan-500 hover:bg-cyan-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-semibold text-sm cursor-pointer"
+                  >
+                    {submitting ? 'Scoring...' : 'Lock In'}
+                  </button>
+                </div>
+
                 <button
                   type="button"
                   onClick={() => submitGuess('', true)}
-                  className="block mx-auto mt-3 text-xs text-slate-500 hover:text-slate-300 underline cursor-pointer">
-                      Skip & Reveal Bullseye (0 pts)
-                </button>
-
-
-
-                <button
-                  type="submit"
-                  disabled={submitting || !guess.trim()}
-                  className="mt-3 sm:mt-0 sm:absolute sm:right-2 sm:top-2 sm:bottom-2 w-full sm:w-auto px-6 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-semibold text-sm cursor-pointer"
+                  className="block mx-auto text-xs text-slate-500 hover:text-slate-300 underline cursor-pointer"
                 >
-                  {submitting ? 'Scoring...' : 'Lock In'}
+                  Skip &amp; Reveal Bullseye (0 pts)
                 </button>
               </form>
             ) : (
+
               activeTier && (
                 <div
                   className={`p-7 rounded-3xl bg-slate-900/90 border ${activeTier.border} shadow-2xl ${activeTier.glow} space-y-6`}
