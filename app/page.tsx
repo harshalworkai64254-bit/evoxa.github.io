@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { HowToPlayModal } from './HowToPlayModal';
+import { FullBoardDrawer } from './FullBoardDrawer';
 
 interface Keyword {
   word: string;
@@ -658,6 +659,7 @@ export default function Home() {
                 ? 'Copied Results to Clipboard!'
                 : 'Share Score & Academic Rank'}
             </button>
+            <FullBoardDrawer date={date} questions={questions} />
           </div>
         )}
       </section>
