@@ -69,14 +69,14 @@ export async function POST(req: Request) {
     }
 
     // Strict threshold (0.78): catches genuine semantic equivalents while rejecting off-target/typo guesses
-    if (highestSim >= 0.7 && bestMatch) {
+    if (highestSim >= 0.6 && bestMatch) {
       const wordCount = cleanGuess.split(/\s+/).length;
       const cappedTier = wordCount === 1 && bestMatch.points > 30 ? 'uncommon' : bestMatch.tier;
       const cappedPoints = wordCount === 1 && bestMatch.points > 30 ? 30 : bestMatch.points;
 
       return NextResponse.json({
-        tier: bestMatch.tier,
-        points: bestMatch.points,
+        tier: capped.tier,
+        points: capped.points,
         matchedPhrase: bestMatch.phrase,
         topAnswer: question.topAnswer,
         keywords: question.keywords,
