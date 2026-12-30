@@ -15,9 +15,9 @@ function getTargetDate(generateForTomorrow: boolean) {
 }
 
 const QUESTION_SPECS = [
-  { id: 1, level: 'GCSE Grade 7–8', domain: 'Charles Dickens’ A Christmas Carol — key characters (Scrooge, Cratchit, Fred, Marley, the Ghosts) or core themes (greed, redemption, poverty, social responsibility)' },
-  { id: 2, level: 'GCSE Grade 8', domain: 'William Shakespeare’s Romeo and Juliet — key characters (Romeo, Juliet, Tybalt, Capulet, Friar Laurence) or core themes (fate, patriarchal authority, conflict, love)' },
-  { id: 3, level: 'GCSE Grade 8–9', domain: 'Willy Russell’s Blood Brothers — key characters (Mrs Johnstone, Mrs Lyons, Mickey, Edward, Narrator) or core themes (social class, superstition, nature vs nurture, Thatcher-era inequality)' },
+  { id: 1, level: 'GCSE Grade 7–8', domain: 'Charles Dickens’ A Christmas Carol — key characters (Scrooge, Cratchit, Fred, Marley, the Ghosts) or GCSE core themes (greed, redemption, poverty, social responsibility)' },
+  { id: 2, level: 'GCSE Grade 8', domain: 'William Shakespeare’s Romeo and Juliet — key characters (Romeo, Juliet, Tybalt, Capulet, Friar Laurence) or GCSE core themes (fate, patriarchal authority, conflict, love)' },
+  { id: 3, level: 'GCSE Grade 8–9', domain: 'Willy Russell’s Blood Brothers — key characters (Mrs Johnstone, Mrs Lyons, Mickey, Edward, Narrator) or GCSE core themes (social class, superstition, nature vs nurture, Thatcher-era inequality)' },
   { id: 4, level: 'GCSE Grade 8–9 (Lang Paper 1 Style)', domain: 'An unseen 20th- or 21st-century literary fiction excerpt depicting tension, isolation, power dynamics, or human vulnerability' },
   { id: 5, level: 'GCSE Grade 9 (Lang Paper 2 Style)', domain: 'An unseen 19th-century non-fiction newspaper article, letter, or speech arguing a strong social, moral, or scientific viewpoint' },
   { id: 6, level: 'A-Level Crossover (Lang Paper 2 Style)', domain: 'An unseen 21st-century opinion column or essay critiquing modern society, technology, education, or human behavior' },
