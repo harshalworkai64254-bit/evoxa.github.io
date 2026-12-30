@@ -105,12 +105,12 @@ CRITICAL RULES:
     const meta = {
       date: targetDate,
       gradeScale: [
-        { min: 650, max: 700, level: 'First-Class Honours / Oxbridge Fellow', summary: 'Near-flawless authorial synthesis and surgical nominalization across every text.' },
+        { min: 650, max: 700, level: 'First-Class Honours', summary: 'Near-flawless authorial synthesis and surgical nominalization across every text.' },
         { min: 595, max: 649, level: 'A-Level Grade A* / Upper Second (2:1)', summary: 'Commanding conceptual precision with consistent Epic and Mythic hits.' },
         { min: 540, max: 594, level: 'GCSE Grade 9 / A-Level Grade A', summary: 'Top-band conceptualized thinking well beyond surface plot or feature-spotting.' },
         { min: 450, max: 539, level: 'GCSE Grade 7–8', summary: 'Strong thematic awareness; sharpen your precision to turn Rare hits into Mythics.' },
-        { min: 320, max: 449, level: 'GCSE Grade 5–6', summary: 'Solid comprehension, though relying too often on broad descriptive labels.' },
-        { min: 0, max: 319, level: 'GCSE Foundation / Novice', summary: 'Focus on distilling concrete actions into abstract nouns rather than retelling.' },
+        { min: 320, max: 449, level: 'Warming up', summary: 'Solid comprehension, though relying too often on broad descriptive labels.' },
+        { min: 0, max: 319, level: 'Novice', summary: 'Focus on distilling concrete actions into abstract nouns rather than retelling.' },
       ],
       questions: questions.map((q: any) => ({
         id: q.id,
