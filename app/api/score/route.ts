@@ -75,8 +75,8 @@ export async function POST(req: Request) {
       const cappedPoints = wordCount === 1 && bestMatch.points > 30 ? 30 : bestMatch.points;
 
       return NextResponse.json({
-        tier: capped.tier,
-        points: capped.points,
+        tier: cappedTier,
+        points: cappedPoints,
         matchedPhrase: bestMatch.phrase,
         topAnswer: question.topAnswer,
         keywords: question.keywords,
