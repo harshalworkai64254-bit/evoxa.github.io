@@ -27,6 +27,7 @@ export async function POST(req: Request) {
 
     if (!/[a-zA-Z]{2,}/.test(cleanGuess)) {
       return NextResponse.json({
+        rejected: true,
         tier: 'common',
         points: 0,
         matchedPhrase: cleanGuess,
@@ -34,6 +35,7 @@ export async function POST(req: Request) {
         keywords: question.keywords,
       });
     }
+
 
     // 1. Instant exact string match (0 API cost)
     const exact = question.answers.find((a: any) => a.phrase.toLowerCase() === cleanGuess.toLowerCase());
@@ -78,13 +80,17 @@ export async function POST(req: Request) {
     }
 
     // Rejected — no match on the 350-answer board (0 pts, zero LLM judge tokens spent!)
+    
     return NextResponse.json({
+      rejected: true,
       tier: 'common',
       points: 0,
-      matchedPhrase: 'Not on the board',
+      matchedPhrase: cleanGuess,
       topAnswer: question.topAnswer,
       keywords: question.keywords,
     });
+   }
+
   } catch (err: any) {
     return NextResponse.json({ error: err?.message || 'Scoring error' }, { status: 500 });
   }
