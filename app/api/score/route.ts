@@ -69,7 +69,7 @@ export async function POST(req: Request) {
     }
 
     // Strict threshold (0.78): catches genuine semantic equivalents while rejecting off-target/typo guesses
-    if (highestSim >= 0.62 && bestMatch) {
+    if (highestSim >= 0.7 && bestMatch) {
       return NextResponse.json({
         tier: bestMatch.tier,
         points: bestMatch.points,
