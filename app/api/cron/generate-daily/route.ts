@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import OpenAI from 'openai';
 import { Redis } from '@upstash/redis';
 
+export const maxDuration = 60;
+export const dynamic = 'force-dynamic';
+
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 const redis = Redis.fromEnv();
 
@@ -12,18 +15,19 @@ function getTargetDate(generateForTomorrow: boolean) {
 }
 
 export async function GET(req: Request) {
-  const auth = req.headers.get('Authorization');
-  const url = new URL(req.url);
-  const querySecret = url.searchParams.get('secret');
+  try {
+    const auth = req.headers.get('Authorization');
+    const url = new URL(req.url);
+    const querySecret = url.searchParams.get('secret');
 
-  if (auth !== `Bearer ${process.env.CRON_SECRET}` && querySecret !== process.env.CRON_SECRET) {
-    return new NextResponse('Unauthorized', { status: 401 });
-  }
+    if (auth !== `Bearer ${process.env.CRON_SECRET}` && querySecret !== process.env.CRON_SECRET) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
 
-  const isManualToday = url.searchParams.get('today') === 'true';
-  const targetDate = getTargetDate(!isManualToday);
+    const isManualToday = url.searchParams.get('today') === 'true';
+    const targetDate = getTargetDate(!isManualToday);
 
-  const prompt = `Generate a 7-question daily nominalization challenge (escalating from accessible GCSE level to university-level depth, mixing literature, history, politics, ethics, and modern viewpoints).
+    const prompt = `Generate a 7-question daily nominalization challenge (escalating from GCSE level to university-level depth, mixing literature, history, politics, ethics, and modern viewpoints).
 Return strictly valid JSON matching this schema:
 {
   "date": "${targetDate}",
@@ -38,7 +42,7 @@ Return strictly valid JSON matching this schema:
   "questions": [
     {
       "id": 1,
-      "category": "string (e.g. Literature · Dickens, Political Economy, Modern Rhetoric)",
+      "category": "string",
       "prompt": "1-2 sentence concrete fact, plot moment, or persuasive viewpoint",
       "topAnswer": "The single sharpest 2-4 word Mythic nominalized phrase",
       "keywords": [
@@ -53,36 +57,48 @@ Return strictly valid JSON matching this schema:
 
 CRITICAL RULES:
 - Include exactly 7 questions (id 1 to 7) with escalating conceptual difficulty.
-- For EACH question, "answers" MUST contain exactly 60 distinct 2-4 word nominalizations:
-  * 15 "common" (points: 15) — everyday/surface abstract phrases
-  * 15 "uncommon" (points: 30) — solid thematic phrases
-  * 12 "rare" (points: 55) — sharp analytical concepts
-  * 10 "epic" (points: 80) — nuanced structural/ideological framing
-  * 8 "mythic" (points: 100) — including topAnswer and 7 equally brilliant authorial bullseyes
+- For EACH question, "answers" MUST contain 50 distinct 2-4 word nominalizations:
+  * 12 "common" (points: 15)
+  * 12 "uncommon" (points: 30)
+  * 10 "rare" (points: 55)
+  * 9 "epic" (points: 80)
+  * 7 "mythic" (points: 100) — including topAnswer
 - "keywords" must include every meaningful analytical word from "topAnswer" with clear definitions.`;
 
-  const completion = await openai.chat.completions.create({
-    model: 'gpt-4o',
-    response_format: { type: 'json_object' },
-    messages: [
-      { role: 'system', content: 'You are an expert academic linguist building a Krillion-style precision nominalization game.' },
-      { role: 'user', content: prompt },
-    ],
-  });
+    const completion = await openai.chat.completions.create({
+      model: 'gpt-4o-mini',
+      response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: 'You are an expert academic linguist building a Krillion-style precision nominalization game.' },
+        { role: 'user', content: prompt },
+      ],
+    });
 
-  const dailyData = JSON.parse(completion.choices[0].message.content!);
+    const dailyData = JSON.parse(completion.choices[0].message.content!);
 
-  for (const q of dailyData.questions) {
-    const texts = q.answers.map((a: any) => a.phrase);
+    // Single combined embedding call for all ~350 answers (~0.5 seconds total!)
+    const allTexts: string[] = [];
+    for (const q of dailyData.questions) {
+      for (const a of q.answers) {
+        allTexts.push(a.phrase);
+      }
+    }
+
     const embRes = await openai.embeddings.create({
       model: 'text-embedding-3-small',
-      input: texts,
+      input: allTexts,
     });
-    q.answers.forEach((a: any, idx: number) => {
-      a.embedding = embRes.data[idx].embedding;
-    });
-  }
 
-  await redis.set(`daily:${targetDate}`, dailyData);
-  return NextResponse.json({ success: true, date: targetDate, questionCount: dailyData.questions.length });
+    let cursor = 0;
+    for (const q of dailyData.questions) {
+      for (const a of q.answers) {
+        a.embedding = embRes.data[cursor++].embedding;
+      }
+    }
+
+    await redis.set(`daily:${targetDate}`, dailyData);
+    return NextResponse.json({ success: true, date: targetDate, questionCount: dailyData.questions.length });
+  } catch (err: any) {
+    return NextResponse.json({ error: err?.message || 'Unknown server error' }, { status: 500 });
+  }
 }
