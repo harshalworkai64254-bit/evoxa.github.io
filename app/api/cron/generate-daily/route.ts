@@ -15,13 +15,13 @@ function getTargetDate(generateForTomorrow: boolean) {
 }
 
 const QUESTION_SPECS = [
-  { id: 1, level: 'Accessible GCSE Warm-up', domain: '19th-Century Literature (e.g. Dickens, Stevenson, or Brontë)' },
-  { id: 2, level: 'GCSE Grade 7', domain: 'Modern British Drama or Social Class (e.g. Willy Russell, J.B. Priestley)' },
-  { id: 3, level: 'GCSE Grade 8', domain: 'Shakespearean Tragedy & Power (e.g. Macbeth, Romeo & Juliet)' },
-  { id: 4, level: 'GCSE Grade 9', domain: 'Unseen 19th-Century Non-Fiction Opinion or Rhetoric' },
-  { id: 5, level: 'A-Level', domain: '20th-Century Political Economy (e.g. Thatcherism, Post-War Consensus, Neoliberalism)' },
-  { id: 6, level: 'A-Level A*', domain: 'Modern Ethics, Media & Technology Critique' },
-  { id: 7, level: 'University First-Class Boss', domain: 'Political Philosophy, Sociology, or Intellectual History' },
+  { id: 1, level: 'GCSE Grade 7–8', domain: 'Charles Dickens’ A Christmas Carol — key characters (Scrooge, Cratchit, Fred, Marley, the Ghosts) or core themes (greed, redemption, poverty, social responsibility)' },
+  { id: 2, level: 'GCSE Grade 8', domain: 'William Shakespeare’s Romeo and Juliet — key characters (Romeo, Juliet, Tybalt, Capulet, Friar Laurence) or core themes (fate, patriarchal authority, conflict, love)' },
+  { id: 3, level: 'GCSE Grade 8–9', domain: 'Willy Russell’s Blood Brothers — key characters (Mrs Johnstone, Mrs Lyons, Mickey, Edward, Narrator) or core themes (social class, superstition, nature vs nurture, Thatcher-era inequality)' },
+  { id: 4, level: 'GCSE Grade 8–9 (Lang Paper 1 Style)', domain: 'An unseen 20th- or 21st-century literary fiction excerpt depicting tension, isolation, power dynamics, or human vulnerability' },
+  { id: 5, level: 'GCSE Grade 9 (Lang Paper 2 Style)', domain: 'An unseen 19th-century non-fiction newspaper article, letter, or speech arguing a strong social, moral, or scientific viewpoint' },
+  { id: 6, level: 'A-Level Crossover (Lang Paper 2 Style)', domain: 'An unseen 21st-century opinion column or essay critiquing modern society, technology, education, or human behavior' },
+  { id: 7, level: 'Grade 9+ / A* Boss', domain: 'An unseen philosophical or political essay extract contrasting individual freedom, collective duty, or institutional power' },
 ];
 
 export async function GET(req: Request) {
