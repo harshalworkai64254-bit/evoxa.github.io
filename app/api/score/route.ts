@@ -69,7 +69,7 @@ export async function POST(req: Request) {
     }
 
     // Strict threshold (0.78): catches genuine semantic equivalents while rejecting off-target/typo guesses
-    if (highestSim >= 0.73 && bestMatch) {
+    if (highestSim >= 0.7 && bestMatch) {
       const wordCount = cleanGuess.split(/\s+/).length;
       const cappedTier = wordCount === 1 && bestMatch.points > 30 ? 'uncommon' : bestMatch.tier;
       const cappedPoints = wordCount === 1 && bestMatch.points > 30 ? 30 : bestMatch.points;
