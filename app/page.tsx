@@ -122,6 +122,8 @@ export default function Home() {
   >([]);
   const [finished, setFinished] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [shakeError, setShakeError] = useState(false);
+
 
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const guessRef = useRef('');
@@ -185,15 +187,36 @@ export default function Home() {
     0
   );
 
-  async function submitGuess(rawInput: string) {
-    if (submitting || currentResult) return;
+  async function submitGuess(rawInput: string, isTimeout = false) {
+  if (submitting || currentResult) return;
+  setSubmitting(true);
+  const q = questions[currentIndex];
+  const submittedText = isTimeout ? '(Time Expired)' : rawInput.trim();
 
-    setSubmitting(true);
+  const res = await fetch('/api/score', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      date,
+      questionId: q.id,
+      guess: isTimeout ? '' : submittedText,
+    }),
+  });
 
-    const q = questions[currentIndex];
-    const submittedText = rawInput.trim() || '(Time Expired)';
+  const data: AnswerResult & { rejected?: boolean } = await res.json();
+  setSubmitting(false);
 
-    setGuess(submittedText);
+  // If rejected and NOT a timeout: flash red, shake, and keep timer running!
+  if (data.rejected && !isTimeout) {
+    setShakeError(true);
+    setTimeout(() => setShakeError(false), 450);
+    return;
+  }
+
+  setGuess(submittedText);
+  setCurrentResult(data);
+  setHistory((prev) => [...prev, { ...data, userGuess: submittedText }]);
+}
 
     const res = await fetch('/api/score', {
       method: 'POST',
