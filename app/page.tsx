@@ -182,41 +182,13 @@ export default function Home() {
     return () => clearInterval(interval);
   }, [started, currentIndex, currentResult, finished, difficulty]);
 
-  const totalScore = history.reduce(
-    (acc, item) => acc + item.points,
-    0
-  );
+    const totalScore = history.reduce((acc, item) => acc + item.points, 0);
 
   async function submitGuess(rawInput: string, isTimeout = false) {
-  if (submitting || currentResult) return;
-  setSubmitting(true);
-  const q = questions[currentIndex];
-  const submittedText = isTimeout ? '(Time Expired)' : rawInput.trim();
-
-  const res = await fetch('/api/score', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      date,
-      questionId: q.id,
-      guess: isTimeout ? '' : submittedText,
-    }),
-  });
-
-  const data: AnswerResult & { rejected?: boolean } = await res.json();
-  setSubmitting(false);
-
-  // If rejected and NOT a timeout: flash red, shake, and keep timer running!
-  if (data.rejected && !isTimeout) {
-    setShakeError(true);
-    setTimeout(() => setShakeError(false), 450);
-    return;
-  }
-
-  setGuess(submittedText);
-  setCurrentResult(data);
-  setHistory((prev) => [...prev, { ...data, userGuess: submittedText }]);
-}
+    if (submitting || currentResult) return;
+    setSubmitting(true);
+    const q = questions[currentIndex];
+    const submittedText = isTimeout ? '(Time Expired)' : rawInput.trim();
 
     const res = await fetch('/api/score', {
       method: 'POST',
@@ -224,27 +196,26 @@ export default function Home() {
       body: JSON.stringify({
         date,
         questionId: q.id,
-        guess: submittedText === '(Time Expired)' ? '' : submittedText,
+        guess: isTimeout ? '' : submittedText,
       }),
     });
 
-    const data: AnswerResult = await res.json();
-
-    setCurrentResult(data);
-    setHistory((prev) => [
-      ...prev,
-      { ...data, userGuess: submittedText },
-    ]);
+    const data: AnswerResult & { rejected?: boolean } = await res.json();
     setSubmitting(false);
+
+    if (data.rejected && !isTimeout) {
+      setShakeError(true);
+      setTimeout(() => setShakeError(false), 450);
+      return;
+    }
+
+    setGuess(submittedText);
+    setCurrentResult(data);
+    setHistory((prev) => [...prev, { ...data, userGuess: submittedText }]);
   }
 
-  function handleFormSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  function handleNext() {
 
-    if (!guess.trim() || submitting || currentResult) return;
-
-    submitGuess(guess);
-  }
 
   function handleNext() {
     if (currentIndex + 1 < questions.length) {
