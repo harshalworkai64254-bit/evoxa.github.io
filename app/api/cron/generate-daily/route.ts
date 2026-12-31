@@ -38,48 +38,81 @@ export async function GET(req: Request) {
     const targetDate = getTargetDate(!isManualToday);
 
     // Generate all 7 questions in parallel (350 ranked answers per question = 2,450 total)
-    const questions = await Promise.all(
+        const questions = await Promise.all(
       QUESTION_SPECS.map(async (spec) => {
-        const res = await openai.chat.completions.create({
+        // Call 1: Generate Prompt + Mythic (100) & Epic (80)
+        const coreRes = await openai.chat.completions.create({
           model: 'gpt-4o-mini',
+          max_tokens: 4000,
           response_format: { type: 'json_object' },
-          max_tokens: 8000,
           messages: [
-            {
-              role: 'system',
-              content: 'You are an expert academic linguist designing a Krillion-style precision nominalization game.',
-            },
+            { role: 'system', content: 'You are an expert academic linguist designing a Krillion-style nominalization game.' },
             {
               role: 'user',
-              content: `Create Question #${spec.id} (Difficulty: ${spec.level}, Domain: ${spec.domain}) for date ${targetDate}.
-Return strictly valid JSON:
+              content: `Create Question #${spec.id} (Difficulty: ${spec.level}, Domain: ${spec.domain}) for ${targetDate}.
+NEVER reveal the abstract theme inside "prompt".
+Return strictly JSON:
 {
   "id": ${spec.id},
-  "category": "short label e.g. Literature · Dickens",
-  "prompt": "1-2 sentence concrete plot moment, historical event, or persuasive claim",
-  "topAnswer": "The single sharpest 2-4 word Mythic nominalized phrase",
-  "keywords": [
-    { "word": "exact analytical word from topAnswer", "definition": "Crisp 1-sentence definition in context" }
-  ],
+  "category": "short label",
+  "prompt": "1-2 sentence concrete scene, fact, or persuasive viewpoint",
+  "topAnswer": "The single sharpest 2-4 word Mythic phrase",
+  "keywords": [{ "word": "exact word from topAnswer", "definition": "Crisp 1-sentence definition" }],
   "answers": [
-    { "phrase": "2-4 word phrase", "tier": "common", "points": 15 }
+    { "phrase": "2-4 word phrase", "tier": "mythic", "points": 100 }
   ]
 }
-CRITICAL RULES:
-- NEVER include the abstract theme or nominalization inside "prompt"; describe only the concrete action, quote, or viewpoint so the player must deduce the concept.
-- ONLY create nominalized answers which are specific to the "prompt" and capture the message/authorial intent of the prompt
-- "answers" MUST contain 350 distinct, realistic 2-4 word nominalizations that a player might type:
-  * 80 "common" (15) — simple/everyday phrasing
-  * 80 "uncommon" (30) — solid basic abstract phrases
-  * 80 "rare" (55) — sharp thematic concepts
-  * 65 "epic" (80) — nuanced conceptual/structural framing
-  * 45 "mythic" (100) — including topAnswer and 44 surgical authorial synonyms`,
+Populate "answers" with 35 distinct "mythic" (100, including topAnswer) and 40 distinct "epic" (80) nominalizations.`,
             },
           ],
         });
-        return JSON.parse(res.choices[0].message.content!);
+
+        const core = JSON.parse(coreRes.choices[0].message.content!);
+
+        // Calls 2 & 3 in parallel: Generate Rare (55) + Uncommon (30) & Common (15)
+        const [rareRes, baseRes] = await Promise.all([
+          openai.chat.completions.create({
+            model: 'gpt-4o-mini',
+            max_tokens: 4000,
+            response_format: { type: 'json_object' },
+            messages: [
+              {
+                role: 'user',
+                content: `For this prompt: "${core.prompt}" (Top concept: "${core.topAnswer}"), generate 70 distinct, realistic 2-4 word "rare" (points: 55) thematic nominalizations a smart student might write.
+Return strictly JSON: { "answers": [{ "phrase": "2-4 word phrase", "tier": "rare", "points": 55 }] }`,
+              },
+            ],
+          }),
+          openai.chat.completions.create({
+            model: 'gpt-4o-mini',
+            max_tokens: 4000,
+            response_format: { type: 'json_object' },
+            messages: [
+              {
+                role: 'user',
+                content: `For this prompt: "${core.prompt}" (Top concept: "${core.topAnswer}"), generate 40 "uncommon" (points: 30) and 40 "common" (points: 15) 2-4 word phrases a player might enter.
+Return strictly JSON: { "answers": [{ "phrase": "2-4 word phrase", "tier": "uncommon", "points": 30 }] }`,
+              },
+            ],
+          }),
+        ]);
+
+        const rareAnswers = JSON.parse(rareRes.choices[0].message.content!).answers || [];
+        const baseAnswers = JSON.parse(baseRes.choices[0].message.content!).answers || [];
+
+        // Deduplicate by lowercase phrase, keeping highest-scoring tier
+        const seen = new Set<string>();
+        const merged = [...(core.answers || []), ...rareAnswers, ...baseAnswers].filter((a: any) => {
+          const key = (a.phrase || '').trim().toLowerCase();
+          if (!key || seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+
+        return { ...core, answers: merged };
       })
     );
+
 
     questions.sort((a, b) => a.id - b.id);
 
