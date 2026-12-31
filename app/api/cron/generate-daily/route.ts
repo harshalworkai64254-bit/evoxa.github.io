@@ -103,6 +103,20 @@ Return strictly JSON: { "answers": [{ "phrase": "2-3 word phrase", "tier": "unco
             ],
           }),
         ]);
+        const rareAnswers = JSON.parse(rareRes.choices[0].message.content!).answers || [];
+        const baseAnswers = JSON.parse(baseRes.choices[0].message.content!).answers || [];
+
+        const seen = new Set<string>();
+        const merged = [...(core.answers || []), ...rareAnswers, ...baseAnswers].filter((a: any) => {
+          const key = (a.phrase || '').trim().toLowerCase();
+          if (!key || seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+
+        return { ...core, answers: merged };
+      })
+    );
 
 
 
