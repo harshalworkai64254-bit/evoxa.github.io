@@ -67,7 +67,7 @@ Return strictly JSON:
     { "phrase": "2-4 word analytical phrase", "tier": "mythic", "points": 100 }
   ]
 }
-Populate "answers" with 35 distinct "mythic" (points: 100, including topAnswer) and 40 distinct "epic" (points: 80) razor-sharp academic nominalizations. Ban all Hallmark clichés, character names, and verbs.`,
+Populate "answers" with 35 distinct "mythic" (points: 100, including topAnswer) and 40 distinct "epic" (points: 80) razor-sharp academic nominalizations. Ban all Hallmark clichés, character names, and verbs. Do not copy the examples - they only exemplify the format.`,
             },
           ],
         });
@@ -84,7 +84,7 @@ Populate "answers" with 35 distinct "mythic" (points: 100, including topAnswer) 
               {
                 role: 'user',
                 content: `Prompt: "${core.prompt}" (Top analytical concept: "${core.topAnswer}").
-Generate 70 distinct, objective 2–4 word "rare" (points: 55) thematic nominalizations a Grade 8–9 student would write in an essay (e.g. "moral accountability", "spiritual enslavement", "consequences of avarice"). No poetic clichés, character names, or full sentences.
+Generate 70 distinct, objective 2–4 word "rare" (points: 55) thematic nominalizations a Grade 8–9 student would write in an essay (e.g. "moral accountability", "spiritual enslavement", "consequences of avarice"). No poetic clichés, character names, or full sentences. Do not copy the examples - they only exemplify the format.
 Return strictly JSON: { "answers": [{ "phrase": "2-4 word phrase", "tier": "rare", "points": 55 }] }`,
               },
             ],
@@ -97,7 +97,7 @@ Return strictly JSON: { "answers": [{ "phrase": "2-4 word phrase", "tier": "rare
               {
                 role: 'user',
                 content: `Prompt: "${core.prompt}" (Top analytical concept: "${core.topAnswer}").
-Generate 40 "uncommon" (tier: "uncommon", points: 30 — clear thematic phrases like "greed's punishment", "forced self-reflection") and 40 "common" (tier: "common", points: 15 — simple everyday summaries like "greedy lifestyle", "ghost warning") 2–3 word phrases. No character names or full sentences.
+Generate 40 "uncommon" (tier: "uncommon", points: 30 — clear thematic phrases like "greed's punishment", "forced self-reflection") and 40 "common" (tier: "common", points: 15 — simple everyday summaries like "greedy lifestyle", "ghost warning") 2–3 word phrases. No character names or full sentences. Do not copy the examples - they only exemplify the format.
 Return strictly JSON: { "answers": [{ "phrase": "2-3 word phrase", "tier": "uncommon" | "common", "points": 30 | 15 }] }`,
               },
             ],
