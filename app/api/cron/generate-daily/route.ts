@@ -41,12 +41,17 @@ export async function GET(req: Request) {
         const questions = await Promise.all(
       QUESTION_SPECS.map(async (spec) => {
         // Call 1: Generate Prompt + Mythic (100) & Epic (80)
+                // Call 1: Generate Prompt + Mythic (100) & Epic (80)
         const coreRes = await openai.chat.completions.create({
           model: 'gpt-4o-mini',
           max_tokens: 4000,
           response_format: { type: 'json_object' },
           messages: [
-            { role: 'system', content: 'You are an expert academic linguist designing a Krillion-style nominalization game.' },
+            {
+              role: 'system',
+              content:
+                'You are an Oxbridge English literature and rhetoric examiner. Every answer you generate MUST be an objective, analytical 2–4 word nominalization (an abstract noun phrase naming an ideological, moral, or psychological mechanism). NEVER generate poetic clichés ("Candle of Hope", "Silent Night"), character names ("Tiny Tim"), or mini-sentences ("Chains rattle").',
+            },
             {
               role: 'user',
               content: `Create Question #${spec.id} (Difficulty: ${spec.level}, Domain: ${spec.domain}) for ${targetDate}.
@@ -56,13 +61,13 @@ Return strictly JSON:
   "id": ${spec.id},
   "category": "short label",
   "prompt": "1-2 sentence concrete scene, fact, or persuasive viewpoint",
-  "topAnswer": "The single sharpest 2-4 word Mythic phrase",
-  "keywords": [{ "word": "exact word from topAnswer", "definition": "Crisp 1-sentence definition" }],
+  "topAnswer": "The single sharpest 2-4 word analytical Mythic nominalization (e.g. 'Capitalist damnation' or 'Posthumous moral reckoning')",
+  "keywords": [{ "word": "exact word from topAnswer", "definition": "Crisp 1-sentence academic definition" }],
   "answers": [
-    { "phrase": "2-4 word phrase", "tier": "mythic", "points": 100 }
+    { "phrase": "2-4 word analytical phrase", "tier": "mythic", "points": 100 }
   ]
 }
-Populate "answers" with 35 distinct "mythic" (100, including topAnswer) and 40 distinct "epic" (80) nominalizations.`,
+Populate "answers" with 35 distinct "mythic" (points: 100, including topAnswer) and 40 distinct "epic" (points: 80) razor-sharp academic nominalizations. Ban all Hallmark clichés, character names, and verbs.`,
             },
           ],
         });
@@ -78,7 +83,8 @@ Populate "answers" with 35 distinct "mythic" (100, including topAnswer) and 40 d
             messages: [
               {
                 role: 'user',
-                content: `For this prompt: "${core.prompt}" (Top concept: "${core.topAnswer}"), generate 70 distinct, realistic 2-4 word "rare" (points: 55) thematic nominalizations a smart student might write.
+                content: `Prompt: "${core.prompt}" (Top analytical concept: "${core.topAnswer}").
+Generate 70 distinct, objective 2–4 word "rare" (points: 55) thematic nominalizations a Grade 8–9 student would write in an essay (e.g. "moral accountability", "spiritual enslavement", "consequences of avarice"). No poetic clichés, character names, or full sentences.
 Return strictly JSON: { "answers": [{ "phrase": "2-4 word phrase", "tier": "rare", "points": 55 }] }`,
               },
             ],
@@ -90,28 +96,14 @@ Return strictly JSON: { "answers": [{ "phrase": "2-4 word phrase", "tier": "rare
             messages: [
               {
                 role: 'user',
-                content: `For this prompt: "${core.prompt}" (Top concept: "${core.topAnswer}"), generate 40 "uncommon" (points: 30) and 40 "common" (points: 15) 2-4 word phrases a player might enter.
-Return strictly JSON: { "answers": [{ "phrase": "2-4 word phrase", "tier": "uncommon", "points": 30 }] }`,
+                content: `Prompt: "${core.prompt}" (Top analytical concept: "${core.topAnswer}").
+Generate 40 "uncommon" (tier: "uncommon", points: 30 — clear thematic phrases like "greed's punishment", "forced self-reflection") and 40 "common" (tier: "common", points: 15 — simple everyday summaries like "greedy lifestyle", "ghost warning") 2–3 word phrases. No character names or full sentences.
+Return strictly JSON: { "answers": [{ "phrase": "2-3 word phrase", "tier": "uncommon" | "common", "points": 30 | 15 }] }`,
               },
             ],
           }),
         ]);
 
-        const rareAnswers = JSON.parse(rareRes.choices[0].message.content!).answers || [];
-        const baseAnswers = JSON.parse(baseRes.choices[0].message.content!).answers || [];
-
-        // Deduplicate by lowercase phrase, keeping highest-scoring tier
-        const seen = new Set<string>();
-        const merged = [...(core.answers || []), ...rareAnswers, ...baseAnswers].filter((a: any) => {
-          const key = (a.phrase || '').trim().toLowerCase();
-          if (!key || seen.has(key)) return false;
-          seen.add(key);
-          return true;
-        });
-
-        return { ...core, answers: merged };
-      })
-    );
 
 
     questions.sort((a, b) => a.id - b.id);
