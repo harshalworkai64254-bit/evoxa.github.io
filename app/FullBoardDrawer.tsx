@@ -44,7 +44,7 @@ export function FullBoardDrawer({ date, questions }: { date: string; questions: 
         onClick={() => setOpen((o) => !o)}
         className="w-full py-3 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold text-xs uppercase tracking-widest transition-all cursor-pointer"
       >
-        {open ? 'Hide Full Answer Rankings ▲' : 'Explore All Ranked Answers (Krillion Board) ▼'}
+        {open ? 'Hide Full Answer Rankings ▲' : 'Explore All Ranked Answers ▼'}
       </button>
 
       {open && (
