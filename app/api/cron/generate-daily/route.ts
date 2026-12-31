@@ -66,6 +66,7 @@ Return strictly valid JSON:
 }
 CRITICAL RULES:
 - NEVER include the abstract theme or nominalization inside "prompt"; describe only the concrete action, quote, or viewpoint so the player must deduce the concept.
+- ONLY create nominalized answers which are specific to the "prompt" and capture the message/authorial intent of the prompt
 - "answers" MUST contain 350 distinct, realistic 2-4 word nominalizations that a player might type:
   * 80 "common" (15) — simple/everyday phrasing
   * 80 "uncommon" (30) — solid basic abstract phrases
